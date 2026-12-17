@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WBS KPPU — Whistleblowing System Komisi Pengawas Persaingan Usaha</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Plus Jakarta Sans', 'sans-serif'] },
+          colors: {
+            kppu: { 50: '#EFF6FF', 100: '#DBEAFE', 600: '#0047AB', 700: '#003A8C', 800: '#1B365D', 900: '#0A2240' },
+            emerald: { 50: '#ECFDF5', 500: '#10B981', 600: '#13A438', 700: '#047857' },
+            gold: { 400: '#FBBF24', 500: '#F59E0B', 600: '#D97706' }
+          }
+        }
+      }
+    }
+  </script>
+  <script>
+    if (localStorage.getItem('wbs-theme') === 'dark') {
+      document.documentElement.classList.add('dark');
+    }
+  </script>
+  <style>
+    .fade-in { animation: fadeIn 0.24s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes ticker { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+    .animate-ticker { display: flex; width: max-content; animation: ticker 34s linear infinite; }
+    .animate-ticker:hover { animation-play-state: paused; }
+    @media print { .no-print { display: none !important; } }
+  </style>
+</head>
+<body class="bg-white dark:bg-slate-950 text-slate-800 dark:text-slate-100 antialiased transition-colors duration-200">
+
+  <!-- TOP AKSES CEPAT + TICKER MERAH (Aksen Resmi KPPU.go.id) -->
+  <div class="no-print bg-[#08244D] text-white text-xs py-2 px-4 border-b border-white/10">
+    <div class="w-[94%] mx-auto flex flex-wrap items-center justify-center sm:justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span class="font-extrabold text-yellow-400 tracking-wide">Akses Cepat</span>
+        <a href="#" onclick="switchView('form'); return false;" class="hover:text-yellow-400 transition">Pengaduan WBS</a>
+        <span class="text-slate-400">|</span>
+        <a href="#tracker" onclick="switchView('public')" class="hover:text-yellow-400 transition">Lacak Laporan</a>
+        <span class="text-slate-400">|</span>
+        <a href="#cara-lapor" onclick="switchView('public')" class="hover:text-yellow-400 transition">Panduan</a>
+        <span class="text-slate-400">|</span>
+        <a href="#faq" onclick="switchView('public')" class="hover:text-yellow-400 transition">FAQ</a>
+        <span class="text-slate-400">|</span>
+        <a href="https://kppu.go.id/" target="_blank" rel="noopener" class="hover:text-yellow-400 transition">Portal kppu.go.id</a>
+      </div>
+      <div class="hidden md:flex items-center gap-2 text-[11px] text-slate-300">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span>Koneksi Terenkripsi SSL/TLS</span>
+      </div>
+    </div>
+  </div>
+  <div class="no-print bg-[#D9232E] text-white text-[11px] font-bold tracking-wide py-1.5 overflow-hidden">
+    <div class="animate-ticker uppercase">
+      <span class="px-6">LAPORKAN DUGAAN PELANGGARAN SECARA AMAN &amp; RAHASIA &bull; IDENTITAS PELAPOR DILINDUNGI PENUH OLEH KPPU &bull; VERIFIKASI AWAL MAKSIMAL 3&times;24 JAM KERJA &bull; PANTAU STATUS LAPORAN REAL-TIME DENGAN KODE RPT-XXXX &bull;</span>
+      <span class="px-6">LAPORKAN DUGAAN PELANGGARAN SECARA AMAN &amp; RAHASIA &bull; IDENTITAS PELAPOR DILINDUNGI PENUH OLEH KPPU &bull; VERIFIKASI AWAL MAKSIMAL 3&times;24 JAM KERJA &bull; PANTAU STATUS LAPORAN REAL-TIME DENGAN KODE RPT-XXXX &bull;</span>
+    </div>
+  </div>
+
+  <!-- GLASSMORPHIC STICKY NAVBAR (Lebar 94% Full Layar) -->
+  <header class="no-print bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-b-2 border-[#08244D]/15 dark:border-slate-800 sticky top-0 z-40 transition-colors">
+    <div class="w-[94%] mx-auto py-3 flex items-center justify-between">
+      <a href="#" onclick="switchView('public'); return false;" class="flex items-center gap-3">
+        <img src="./assets/logo_kppu.png" alt="Logo KPPU" class="h-11 w-auto object-contain dark:bg-white dark:rounded-lg dark:p-1" />
+        <div class="border-l border-slate-200 dark:border-slate-700 pl-3">
+          <div class="font-extrabold text-kppu-900 dark:text-white leading-tight text-sm sm:text-base tracking-tight">WHISTLEBLOWING SYSTEM</div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400 font-semibold">Komisi Pengawas Persaingan Usaha RI</div>
+        </div>
+      </a>
+
+      <nav class="hidden lg:flex items-center gap-7 text-sm font-semibold text-slate-600 dark:text-slate-300">
+        <a href="#tentang" onclick="switchView('public')" class="hover:text-kppu-600 dark:hover:text-sky-400 transition">Tentang WBS</a>
+        <a href="#kategori" onclick="switchView('public')" class="hover:text-kppu-600 dark:hover:text-sky-400 transition">Kategori</a>
+        <a href="#tracker" onclick="switchView('public')" class="hover:text-kppu-600 dark:hover:text-sky-400 transition">Lacak Laporan</a>
+        <a href="#cara-lapor" onclick="switchView('public')" class="hover:text-kppu-600 dark:hover:text-sky-400 transition">Panduan</a>
+        <a href="#faq" onclick="switchView('public')" class="hover:text-kppu-600 dark:hover:text-sky-400 transition">FAQ</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <!-- Dark / Light Mode Toggle -->
+        <button onclick="toggleTheme()" title="Ubah Tema Gelap/Terang" class="w-10 h-10 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center justify-center transition">
+          <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+
+        <button id="nav-auth-btn" onclick="openAuthModal()" class="px-4 py-2 text-sm font-bold text-kppu-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800 transition">
+          Masuk
+        </button>
+        <button onclick="switchView('form')" class="group px-4 py-2.5 text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-sm shadow-emerald-600/20 transition inline-flex items-center gap-2">
+          <span class="hidden sm:inline">Buat Pengaduan</span>
+          <span class="sm:hidden">Lapor</span>
+          <svg class="w-4 h-4 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 1: PORTAL PUBLIK                                     -->
+  <!-- ========================================================= -->
+  <main id="view-public" class="view-section fade-in">
+
+    <!-- HERO SECTION -->
+    <section class="relative bg-gradient-to-b from-kppu-50/70 via-white to-white dark:from-slate-900 dark:via-slate-950 dark:to-slate-950 overflow-hidden border-b border-slate-100 dark:border-slate-800">
+      <div class="absolute -top-24 -right-24 w-96 h-96 bg-sky-100/60 dark:bg-sky-900/20 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute top-32 -left-24 w-72 h-72 bg-emerald-100/40 dark:bg-emerald-900/15 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div class="max-w-6xl mx-auto px-4 py-12 md:py-16 grid lg:grid-cols-12 gap-10 items-center relative z-10">
+        <div class="lg:col-span-7 space-y-5">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-kppu-100 dark:border-slate-700 shadow-sm text-xs font-bold text-kppu-700 dark:text-sky-300">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            LAYANAN RESMI &bull; ENKRIPSI SSL/TLS &amp; PERLINDUNGAN PELAPOR
+          </div>
+
+          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-[1.15] tracking-tight text-slate-900 dark:text-white">
+            Selamat Datang di <br />
+            <span class="text-emerald-600 dark:text-emerald-400">Whistleblowing System</span> <br />
+            <span class="text-kppu-600 dark:text-sky-400">Komisi Pengawas Persaingan Usaha</span>
+          </h1>
+
+          <p class="text-slate-600 dark:text-slate-300 text-base sm:text-lg max-w-2xl leading-relaxed">
+            Laporkan dugaan tindak pidana korupsi, penyalahgunaan wewenang, maupun pelanggaran kode etik secara <strong class="text-slate-800 dark:text-white">mudah, tanpa form berbelit, dan rahasia terlindungi</strong>.
+          </p>
+
+          <div class="flex flex-wrap gap-3 pt-2">
+            <button onclick="switchView('form')" class="group px-6 py-3.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg shadow-emerald-600/25 transition inline-flex items-center gap-2">
+              <span>Buat Pengaduan Sekarang</span>
+              <svg class="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
+            </button>
+            <a href="#tracker" class="px-6 py-3.5 rounded-full bg-white dark:bg-slate-900 hover:bg-kppu-50 dark:hover:bg-slate-800 border-2 border-kppu-600/25 dark:border-slate-700 text-kppu-700 dark:text-sky-300 font-bold text-sm transition inline-flex items-center">
+              Lacak Status Laporan
+            </a>
+          </div>
+
+          <!-- SLA Trust Strip -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <div class="text-lg font-extrabold text-kppu-700 dark:text-sky-400">100%</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Identitas Dilindungi</div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <div class="text-lg font-extrabold text-emerald-600 dark:text-emerald-400">3&times;24 Jam</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Verifikasi Awal</div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <div class="text-lg font-extrabold text-kppu-700 dark:text-sky-400">7 Hari</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Maks. Respons</div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <div class="text-lg font-extrabold text-gold-600 dark:text-gold-400">QR + PDF</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Tanda Terima Digital</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- HERO RIGHT: LANGSUNG IMAGE SIKOMPIT TANPA BORDER -->
+        <div class="lg:col-span-5 flex items-center justify-center">
+          <img src="./assets/KOMPID2.png" alt="Maskot Sikompit KPPU" class="w-72 sm:w-80 lg:w-[360px] h-auto object-contain drop-shadow-xl select-none" />
+        </div>
+      </div>
+    </section>
+
+    <!-- APA ITU WBS? & JAMINAN KERAHASIAAN (Gradient KPPU Royal Navy Band) -->
+    <section id="tentang" class="relative py-16 bg-gradient-to-br from-[#08244D] via-[#0B3574] to-[#0047AB] dark:from-slate-900 dark:via-slate-900 dark:to-slate-950 overflow-hidden">
+      <div class="absolute -top-24 -right-24 w-80 h-80 bg-sky-500/15 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="max-w-6xl mx-auto px-4 relative z-10">
+        <div class="bg-white dark:bg-slate-950 rounded-3xl border border-white/20 dark:border-slate-800 shadow-2xl p-7 sm:p-10 grid lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 space-y-4">
+            <span class="px-3 py-1 rounded-full bg-kppu-50 dark:bg-slate-800 text-kppu-700 dark:text-sky-300 text-xs font-bold uppercase tracking-wider">Tentang Sistem</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Apa itu WBS KPPU?</h2>
+            <p class="text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed">
+              <strong class="dark:text-white">Whistleblowing System (WBS)</strong> adalah mekanisme penyampaian pengaduan dugaan tindak pidana tertentu atau pelanggaran kode etik yang telah terjadi atau akan terjadi yang melibatkan pegawai dan pejabat di lingkungan KPPU, guna mewujudkan tata kelola pemerintahan yang bersih, transparan, dan akuntabel.
+            </p>
+            <div class="flex flex-wrap gap-3 pt-1 text-xs font-bold text-slate-700 dark:text-slate-300">
+              <span class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800">&check; UU No. 5 Tahun 1999</span>
+              <span class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800">&check; Anti-Retaliasi Pelapor</span>
+              <span class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800">&check; Penanganan Independen</span>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 rounded-2xl p-6 space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-md shadow-emerald-600/20">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+            </div>
+            <h3 class="text-lg font-extrabold text-emerald-900 dark:text-emerald-300">Jaminan Kerahasiaan Whistleblower</h3>
+            <p class="text-xs sm:text-sm text-emerald-800/90 dark:text-emerald-200/80 leading-relaxed">
+              Identitas pelapor dilindungi dan dirahasiakan secara penuh. Data laporan dienkripsi dan hanya dapat diakses oleh tim verifikator berwenang KPPU.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KATEGORI PELANGGARAN -->
+    <section id="kategori" class="py-16 bg-white dark:bg-slate-950">
+      <div class="max-w-6xl mx-auto px-4">
+        <div class="text-center max-w-2xl mx-auto mb-10">
+          <span class="px-3 py-1 rounded-full bg-kppu-50 dark:bg-slate-800 text-kppu-700 dark:text-sky-300 text-xs font-bold uppercase tracking-wider">Kategori Pengaduan</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-3">Pilih Jenis Pelanggaran yang Dilaporkan</h2>
+          <p class="text-slate-600 dark:text-slate-400 text-sm mt-2">Klik salah satu kartu di bawah untuk langsung membuka formulir pelaporan.</p>
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div onclick="startReportWithCategory('Korupsi')" class="group cursor-pointer bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-md shadow-slate-200/40 dark:shadow-none hover:shadow-xl hover:-translate-y-1 transition flex flex-col justify-between">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 text-xs font-bold">KORUPSI &amp; GRATIFIKASI</span>
+              <h3 class="text-lg font-extrabold text-slate-900 dark:text-white mt-3">Tindak Pidana Korupsi</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-400 mt-2">Suap, pungutan liar, gratifikasi, atau penyimpangan anggaran di lingkungan KPPU.</p>
+            </div>
+            <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-sm font-bold text-kppu-600 dark:text-sky-400">
+              <span>Laporkan Kategori Ini</span>
+              <svg class="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
+            </div>
+          </div>
+
+          <div onclick="startReportWithCategory('Penyalahgunaan Wewenang')" class="group cursor-pointer bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-md shadow-slate-200/40 dark:shadow-none hover:shadow-xl hover:-translate-y-1 transition flex flex-col justify-between">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 text-xs font-bold">WEWENANG</span>
+              <h3 class="text-lg font-extrabold text-slate-900 dark:text-white mt-3">Penyalahgunaan Wewenang</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-400 mt-2">Tindakan melampaui kewenangan jabatan untuk kepentingan pribadi atau golongan.</p>
+            </div>
+            <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-sm font-bold text-kppu-600 dark:text-sky-400">
+              <span>Laporkan Kategori Ini</span>
+              <svg class="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
+            </div>
+          </div>
+
+          <div onclick="startReportWithCategory('Pelanggaran Kode Etik')" class="group cursor-pointer bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-md shadow-slate-200/40 dark:shadow-none hover:shadow-xl hover:-translate-y-1 transition flex flex-col justify-between">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full bg-sky-50 dark:bg-sky-950/60 text-kppu-700 dark:text-sky-300 text-xs font-bold">KODE ETIK</span>
+              <h3 class="text-lg font-extrabold text-slate-900 dark:text-white mt-3">Pelanggaran Kode Etik</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-400 mt-2">Ketidaknetralan, benturan kepentingan dalam perkara, atau pelanggaran disiplin.</p>
+            </div>
+            <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-sm font-bold text-kppu-600 dark:text-sky-400">
+              <span>Laporkan Kategori Ini</span>
+              <svg class="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
+            </div>
+          </div>
+
+          <div onclick="startReportWithCategory('Penyimpangan Prosedur')" class="group cursor-pointer bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-md shadow-slate-200/40 dark:shadow-none hover:shadow-xl hover:-translate-y-1 transition flex flex-col justify-between">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-xs font-bold">PROSEDUR</span>
+              <h3 class="text-lg font-extrabold text-slate-900 dark:text-white mt-3">Penyimpangan Prosedur (SOP)</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-400 mt-2">Pelaksanaan tugas atau pengadaan yang menyimpang dari SOP dan peraturan berlaku.</p>
+            </div>
+            <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-sm font-bold text-kppu-600 dark:text-sky-400">
+              <span>Laporkan Kategori Ini</span>
+              <svg class="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
+            </div>
+          </div>
+
+          <div onclick="startReportWithCategory('Lainnya')" class="group cursor-pointer bg-kppu-50/60 dark:bg-slate-900 rounded-3xl p-6 border border-kppu-100 dark:border-slate-800 shadow-md shadow-slate-200/40 dark:shadow-none hover:shadow-xl hover:-translate-y-1 transition flex flex-col justify-between sm:col-span-2">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full bg-white dark:bg-slate-800 text-kppu-700 dark:text-sky-300 text-xs font-bold border border-kppu-100 dark:border-slate-700">LAINNYA</span>
+              <h3 class="text-lg font-extrabold text-slate-900 dark:text-white mt-3">Dugaan Pelanggaran Lainnya</h3>
+              <p class="text-sm text-slate-600 dark:text-slate-400 mt-2">Indikasi pelanggaran lain yang merugikan integritas kelembagaan KPPU dan belum tercakup pada kategori di atas.</p>
+            </div>
+            <div class="mt-5 pt-4 border-t border-kppu-100 dark:border-slate-800 flex items-center justify-between text-sm font-bold text-kppu-700 dark:text-sky-400">
+              <span>Buat Pengaduan Umum</span>
+              <svg class="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIVE REPORT TRACKER (Solid KPPU Royal Navy Band) -->
+    <section id="tracker" class="relative py-16 bg-gradient-to-br from-[#08244D] via-[#0B3574] to-[#0047AB] dark:from-slate-900 dark:via-slate-900 dark:to-slate-950 text-white overflow-hidden">
+      <div class="max-w-4xl mx-auto px-4 text-center relative z-10">
+        <span class="px-3.5 py-1 rounded-full bg-white/15 border border-white/20 text-yellow-300 text-xs font-bold uppercase tracking-wider">Transparansi Penanganan</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-3">Lacak Status Laporan Secara Real-Time</h2>
+        <p class="text-sky-100 text-sm mt-2">Masukkan Kode Laporan (contoh: <code class="bg-white/15 px-2 py-0.5 rounded font-bold text-yellow-300">RPT-0086</code>) untuk melihat timeline penanganan.</p>
+
+        <form onsubmit="handleTrackSubmit(event)" class="mt-7 flex flex-col sm:flex-row gap-3 max-w-2xl mx-auto bg-white dark:bg-slate-900 p-2 rounded-2xl shadow-2xl">
+          <input id="tracker-input" type="text" placeholder="Masukkan Kode Laporan (mis. RPT-0086)" class="flex-1 px-4 py-3 rounded-xl bg-transparent text-slate-800 dark:text-white focus:outline-none text-sm" />
+          <button type="submit" class="px-7 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow transition">
+            Cek Status
+          </button>
+        </form>
+
+        <div class="mt-5 flex flex-wrap items-center justify-center gap-2 text-xs">
+          <span class="text-sky-200">Contoh kode:</span>
+          <button onclick="openTrackerModal('RPT-0086')" class="px-3.5 py-1.5 rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/40 font-bold hover:bg-amber-400/30 transition">RPT-0086 (Menunggu)</button>
+          <button onclick="openTrackerModal('RPT-0085')" class="px-3.5 py-1.5 rounded-full bg-sky-400/20 text-sky-100 border border-sky-300/40 font-bold hover:bg-sky-400/30 transition">RPT-0085 (Diproses)</button>
+          <button onclick="openTrackerModal('RPT-0081')" class="px-3.5 py-1.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-300/40 font-bold hover:bg-emerald-400/30 transition">RPT-0081 (Selesai)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CARA MELAPOR (4 LANGKAH - Soft Slate Band dengan Kartu Putih Kontras) -->
+    <section id="cara-lapor" class="py-16 bg-slate-100 dark:bg-slate-900/70 border-y border-slate-200/80 dark:border-slate-800">
+      <div class="max-w-6xl mx-auto px-4">
+        <div class="text-center max-w-2xl mx-auto mb-10">
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Alur Pelaporan (4 Langkah Mudah)</h2>
+          <p class="text-slate-600 dark:text-slate-400 text-sm mt-2">Dirancang agar pelapor tidak terbebani isian yang rumit.</p>
+        </div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-md shadow-slate-200/60 dark:shadow-none">
+            <div class="w-10 h-10 rounded-2xl bg-emerald-600 text-white font-extrabold flex items-center justify-center text-sm shadow">1</div>
+            <h3 class="font-bold text-slate-900 dark:text-white mt-4">Ceritakan Kejadian</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">Isi judul, kategori, dan ceritakan kronologi secara natural dalam satu kolom utama.</p>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-md shadow-slate-200/60 dark:shadow-none">
+            <div class="w-10 h-10 rounded-2xl bg-kppu-600 text-white font-extrabold flex items-center justify-center text-sm shadow">2</div>
+            <h3 class="font-bold text-slate-900 dark:text-white mt-4">Lampirkan Bukti</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">Unggah dokumen, foto, atau PDF pendukung secara aman (maks. 10MB per file).</p>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-md shadow-slate-200/60 dark:shadow-none">
+            <div class="w-10 h-10 rounded-2xl bg-emerald-600 text-white font-extrabold flex items-center justify-center text-sm shadow">3</div>
+            <h3 class="font-bold text-slate-900 dark:text-white mt-4">Simpan Kode &amp; QR</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">Dapatkan kode unik <span class="font-bold">RPT-XXXX</span> dan tanda terima PDF + QR Code.</p>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-md shadow-slate-200/60 dark:shadow-none">
+            <div class="w-10 h-10 rounded-2xl bg-kppu-600 text-white font-extrabold flex items-center justify-center text-sm shadow">4</div>
+            <h3 class="font-bold text-slate-900 dark:text-white mt-4">Pantau Progres</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">Cek perkembangan verifikasi dan tindak lanjut kapan saja via Live Tracker.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ / KNOWLEDGE BASE -->
+    <section id="faq" class="py-16 bg-white dark:bg-slate-950">
+      <div class="max-w-4xl mx-auto px-4">
+        <div class="text-center mb-8">
+          <span class="px-3 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-kppu-700 dark:text-sky-300 text-xs font-bold uppercase">Knowledge Base</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-2">Pertanyaan yang Sering Diajukan (FAQ)</h2>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3 mb-6">
+          <input id="faq-search" oninput="filterFaq()" type="text" placeholder="Cari pertanyaan..." class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-kppu-600" />
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="setFaqCat('all')" class="faq-cat px-3.5 py-2 rounded-xl text-xs font-bold bg-kppu-600 text-white">Semua</button>
+            <button onclick="setFaqCat('privasi')" class="faq-cat px-3.5 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300">Kerahasiaan</button>
+            <button onclick="setFaqCat('alur')" class="faq-cat px-3.5 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300">Alur &amp; Bukti</button>
+          </div>
+        </div>
+
+        <div id="faq-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- FOOTER STYLE KPPU.GO.ID -->
+    <footer class="bg-black text-white py-12 px-4">
+      <div class="max-w-6xl mx-auto">
+        <div class="p-4">
+          <h2 class="text-2xl font-bold mb-8 inline-block pb-1">
+            KOMISI PENGAWAS PERSAINGAN USAHA
+          </h2>
+          <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
+            <div class="text-left">
+              <h3 class="text-yellow-400 font-bold mb-4">Tentang WBS</h3>
+              <ul class="space-y-1.5 text-sm text-slate-300">
+                <li><a href="#tentang" class="hover:text-yellow-400">Apa itu WBS KPPU</a></li>
+                <li><a href="#tentang" class="hover:text-yellow-400">Perlindungan Pelapor</a></li>
+                <li><a href="#tentang" class="hover:text-yellow-400">Dasar Hukum (UU 5/1999)</a></li>
+                <li><a href="https://kppu.go.id/tentang-kami/visi-misi" target="_blank" rel="noopener" class="hover:text-yellow-400">Visi &amp; Misi KPPU</a></li>
+                <li><a href="https://kppu.go.id/tentang-kami/identitas" target="_blank" rel="noopener" class="hover:text-yellow-400">Identitas Lembaga</a></li>
+              </ul>
+            </div>
+
+            <div class="text-left">
+              <h3 class="text-yellow-400 font-bold mb-4">Kategori Pelaporan</h3>
+              <ul class="space-y-1.5 text-sm text-slate-300">
+                <li><a href="#kategori" onclick="startReportWithCategory('Korupsi')" class="hover:text-yellow-400">Tindak Pidana Korupsi</a></li>
+                <li><a href="#kategori" onclick="startReportWithCategory('Penyalahgunaan Wewenang')" class="hover:text-yellow-400">Penyalahgunaan Wewenang</a></li>
+                <li><a href="#kategori" onclick="startReportWithCategory('Pelanggaran Kode Etik')" class="hover:text-yellow-400">Pelanggaran Kode Etik</a></li>
+                <li><a href="#kategori" onclick="startReportWithCategory('Penyimpangan Prosedur')" class="hover:text-yellow-400">Penyimpangan Prosedur</a></li>
+                <li><a href="#kategori" onclick="startReportWithCategory('Lainnya')" class="hover:text-yellow-400">Pelanggaran Lainnya</a></li>
+              </ul>
+            </div>
+
+            <div class="text-left">
+              <h3 class="text-yellow-400 font-bold mb-4">Layanan Pelapor</h3>
+              <ul class="space-y-1.5 text-sm text-slate-300">
+                <li><a href="#" onclick="switchView('form'); return false;" class="hover:text-yellow-400">Buat Pengaduan Baru</a></li>
+                <li><a href="#tracker" class="hover:text-yellow-400">Lacak Status (RPT-XXXX)</a></li>
+                <li><a href="#" onclick="openAuthModal(); return false;" class="hover:text-yellow-400">Masuk Dashboard Pelapor</a></li>
+                <li><a href="#cara-lapor" class="hover:text-yellow-400">Cara Melaporkan</a></li>
+                <li><a href="#faq" class="hover:text-yellow-400">FAQ / Knowledge Base</a></li>
+              </ul>
+            </div>
+
+            <div class="text-left">
+              <h3 class="text-yellow-400 font-bold mb-4">Keamanan &amp; Legal</h3>
+              <ul class="space-y-1.5 text-sm text-slate-300">
+                <li><a href="#" onclick="alert('Kebijakan Privasi WBS KPPU'); return false;" class="hover:text-yellow-400">Kebijakan Privasi</a></li>
+                <li><a href="#" onclick="alert('Syarat & Ketentuan WBS KPPU'); return false;" class="hover:text-yellow-400">Syarat &amp; Ketentuan</a></li>
+                <li><a href="#" onclick="alert('Standar Keamanan OWASP Top 10 & TLS 1.3 aktif.'); return false;" class="hover:text-yellow-400">Standar OWASP Top 10</a></li>
+                <li><a href="#" onclick="alert('Enkripsi Data & Anti-Retaliasi'); return false;" class="hover:text-yellow-400">Enkripsi &amp; Kerahasiaan</a></li>
+              </ul>
+            </div>
+
+            <div class="text-left">
+              <h3 class="text-yellow-400 font-bold mb-4">Portal KPPU</h3>
+              <ul class="space-y-1.5 text-sm text-slate-300">
+                <li><a href="https://kppu.go.id/" target="_blank" rel="noopener" class="hover:text-yellow-400">Website Resmi KPPU</a></li>
+                <li><a href="https://kppu.go.id/layanan-publik/pengaduan" target="_blank" rel="noopener" class="hover:text-yellow-400">Pengaduan Persaingan Usaha</a></li>
+                <li><a href="https://kppu.go.id/media-publikasi/siaran-pers" target="_blank" rel="noopener" class="hover:text-yellow-400">Siaran Pers</a></li>
+                <li><a href="https://kppu.go.id/media-publikasi/regulasi/peraturan-komisi" target="_blank" rel="noopener" class="hover:text-yellow-400">Peraturan Komisi</a></li>
+              </ul>
+            </div>
+
+            <div class="text-left">
+              <h3 class="text-yellow-400 font-bold mb-4">Kontak</h3>
+              <ul class="space-y-1.5 text-sm text-slate-300">
+                <li><a href="https://kppu.go.id/contact" target="_blank" rel="noopener" class="hover:text-yellow-400">Kantor Pusat KPPU</a></li>
+                <li class="text-slate-400 text-xs pt-1">Jl. Ir. H. Juanda 36, Jakarta Pusat 10120</li>
+                <li class="text-slate-400 text-xs">Telp: +62-21-350 7015</li>
+                <li class="text-slate-400 text-xs">infokom@kppu.go.id</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="pt-4 mt-8 border-t border-slate-700">
+            <div class="text-xs uppercase tracking-wider text-slate-300 mb-3">
+              Ikuti Kami
+            </div>
+            <div class="flex flex-wrap gap-3">
+              <a href="mailto:infokom@kppu.go.id" class="w-12 h-12 rounded-xl bg-slate-800 flex items-center justify-center text-white hover:bg-slate-700 transition hover:scale-105 shadow-md" title="Email">
+                <i class="fas fa-envelope text-lg"></i>
+              </a>
+              <a href="https://www.instagram.com/kppu_ri/" target="_blank" rel="noopener" class="w-12 h-12 rounded-xl flex items-center justify-center text-white bg-slate-800 hover:bg-slate-700 transition hover:scale-105 shadow-md" title="Instagram">
+                <i class="fab fa-instagram text-lg"></i>
+              </a>
+              <a href="https://x.com/KPPU" target="_blank" rel="noopener" class="w-12 h-12 rounded-xl bg-slate-800 flex items-center justify-center text-white hover:bg-slate-700 transition hover:scale-105 shadow-md" title="X (Twitter)">
+                <i class="fab fa-x-twitter text-lg"></i>
+              </a>
+              <a href="https://www.facebook.com/KPPUINDONESIA" target="_blank" rel="noopener" class="w-12 h-12 rounded-xl bg-slate-800 flex items-center justify-center text-white hover:bg-slate-700 transition hover:scale-105 shadow-md" title="Facebook">
+                <i class="fab fa-facebook-f text-lg"></i>
+              </a>
+              <a href="https://www.threads.net/@kppu_ri" target="_blank" rel="noopener" class="w-12 h-12 rounded-xl bg-slate-800 flex items-center justify-center text-white hover:bg-slate-700 transition hover:scale-105 shadow-md" title="Threads">
+                <i class="fab fa-threads text-lg"></i>
+              </a>
+              <a href="https://www.linkedin.com/company/kppu/" target="_blank" rel="noopener" class="w-12 h-12 rounded-xl bg-slate-800 flex items-center justify-center text-white hover:bg-slate-700 transition hover:scale-105 shadow-md" title="LinkedIn">
+                <i class="fab fa-linkedin-in text-lg"></i>
+              </a>
+              <a href="https://www.youtube.com/@KPPUOFFICIAL" target="_blank" rel="noopener" class="w-12 h-12 rounded-xl bg-slate-800 flex items-center justify-center text-white hover:bg-slate-700 transition hover:scale-105 shadow-md" title="Youtube">
+                <i class="fa-brands fa-youtube text-lg"></i>
+              </a>
+              <a href="https://www.tiktok.com/@kppu_ri" target="_blank" rel="noopener" class="w-12 h-12 rounded-xl bg-slate-800 flex items-center justify-center text-white hover:bg-slate-700 transition hover:scale-105 shadow-md" title="Tiktok">
+                <i class="fa-brands fa-tiktok text-lg"></i>
+              </a>
+            </div>
+            <div class="text-xs text-slate-500 mt-6">
+              &copy; 2026 Komisi Pengawasan Persaingan Usaha (KPPU). Seluruh hak cipta dilindungi.
+            </div>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 2: FORM PENGADUAN SEAMLESS                           -->
+  <!-- ========================================================= -->
+  <section id="view-form" class="view-section hidden fade-in py-10 px-4 bg-slate-50 dark:bg-slate-950 min-h-screen">
+    <div class="max-w-3xl mx-auto">
+      <div class="mb-6 flex items-center justify-between">
+        <div>
+          <span class="text-xs font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">Formulir Pengaduan WBS KPPU</span>
+          <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">Sampaikan Pengaduan Anda</h1>
+          <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">Ceritakan kronologi kejadian secara jelas dalam satu alur pengisian.</p>
+        </div>
+        <button onclick="switchView('public')" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-kppu-700 dark:hover:text-sky-400">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/></svg>
+          <span>Kembali</span>
+        </button>
+      </div>
+
+      <form onsubmit="submitSeamlessReport(event)" class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-lg shadow-slate-200/50 dark:shadow-none p-6 sm:p-8 space-y-6">
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div class="sm:col-span-2">
+            <label class="block text-sm font-bold text-slate-900 dark:text-white mb-1.5">Judul Laporan <span class="text-rose-500">*</span></label>
+            <input id="form-title" required type="text" placeholder="Contoh: Dugaan pungutan liar pada proses verifikasi dokumen" class="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-kppu-600" />
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-slate-900 dark:text-white mb-1.5">Kategori Pelanggaran <span class="text-rose-500">*</span></label>
+            <select id="form-category" class="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-kppu-600">
+              <option>Korupsi</option>
+              <option>Penyalahgunaan Wewenang</option>
+              <option>Pelanggaran Kode Etik</option>
+              <option>Penyimpangan Prosedur</option>
+              <option>Lainnya</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-slate-900 dark:text-white mb-1.5">Perkiraan Tanggal Kejadian <span class="text-slate-400 font-normal">(Opsional)</span></label>
+            <input id="form-date" type="date" class="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-kppu-600" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-bold text-slate-900 dark:text-white mb-1.5">Ceritakan Kronologi Kejadian <span class="text-rose-500">*</span></label>
+          <textarea id="form-story" required rows="6" placeholder="Ceritakan secara bebas: apa yang terjadi, siapa pihak yang terlibat, di mana lokasinya, kapan perkiraan waktunya, dan bagaimana kronologinya..." class="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-kppu-600 leading-relaxed"></textarea>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">Semakin jelas kronologi yang disampaikan, semakin cepat tim verifikator menindaklanjuti.</p>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200 dark:border-slate-700">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Pihak Terlapor <span class="text-slate-400 font-normal">(Opsional)</span></label>
+            <input id="form-who" type="text" placeholder="Nama / Jabatan / Unit (jika diketahui)" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 dark:text-white text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Lokasi Kejadian <span class="text-slate-400 font-normal">(Opsional)</span></label>
+            <input id="form-where" type="text" placeholder="Kantor / Kota / Unit Kerja" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 dark:text-white text-sm" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-bold text-slate-900 dark:text-white mb-1.5">Lampiran Bukti Pendukung <span class="text-slate-400 font-normal">(Opsional, bisa lebih dari 1 file)</span></label>
+          <label class="flex flex-col items-center justify-center border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-kppu-600 rounded-2xl p-6 cursor-pointer bg-slate-50 dark:bg-slate-800/40 hover:bg-kppu-50/40 transition">
+            <span class="text-sm font-bold text-kppu-700 dark:text-sky-400">Klik untuk pilih file bukti</span>
+            <span class="text-xs text-slate-500 dark:text-slate-400 mt-1">Format: JPG, PNG, PDF, DOC &bull; Maks. 10MB per file</span>
+            <input id="form-files" type="file" multiple class="hidden" onchange="previewFiles(this)" />
+          </label>
+          <div id="file-preview" class="mt-2 text-xs text-slate-600 dark:text-slate-300 space-y-1"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200 dark:border-slate-800">
+          <div class="flex items-center gap-2 text-xs text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/60 px-3 py-2 rounded-xl">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            <span>Dilindungi proteksi anti-spam &amp; enkripsi</span>
+          </div>
+          <div class="flex gap-2.5">
+            <button type="button" onclick="switchView('reporter')" class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Batal</button>
+            <button type="submit" class="group px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow transition inline-flex items-center gap-2">
+              <span>Kirim Pengaduan</span>
+              <svg class="w-4 h-4 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 3: DASHBOARD PELAPOR                                 -->
+  <!-- ========================================================= -->
+  <section id="view-reporter" class="view-section hidden fade-in py-10 px-4 bg-slate-50 dark:bg-slate-950 min-h-screen">
+    <div class="max-w-6xl mx-auto space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm">
+        <div class="flex items-center gap-4">
+          <img src="./assets/KOMPID2.png" alt="Sikompit" class="w-14 h-14 object-contain hidden sm:block" />
+          <div>
+            <div class="text-xs text-emerald-700 dark:text-emerald-400 font-bold uppercase tracking-wider">Portal Pelapor</div>
+            <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white mt-0.5">Selamat Datang, Rahmad Arif</h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">rahmadarifwork@gmail.com &bull; Identitas Anda dilindungi enkripsi sistem.</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <button onclick="switchView('public')" class="px-4 py-3 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold text-sm hover:bg-slate-50 dark:hover:bg-slate-800">Beranda</button>
+          <button onclick="switchView('form')" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow">
+            + Buat Laporan Baru
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm"><div class="text-xs text-slate-500 dark:text-slate-400 font-semibold">Total Laporan</div><div id="stat-total" class="text-2xl font-extrabold text-kppu-800 dark:text-white mt-1">3</div></div>
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm"><div class="text-xs text-slate-500 dark:text-slate-400 font-semibold">Menunggu Verifikasi</div><div id="stat-wait" class="text-2xl font-extrabold text-amber-600 dark:text-amber-400 mt-1">1</div></div>
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm"><div class="text-xs text-slate-500 dark:text-slate-400 font-semibold">Sedang Diproses</div><div id="stat-proc" class="text-2xl font-extrabold text-kppu-600 dark:text-sky-400 mt-1">1</div></div>
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm"><div class="text-xs text-slate-500 dark:text-slate-400 font-semibold">Selesai</div><div id="stat-done" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">1</div></div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <h2 class="font-bold text-slate-900 dark:text-white">Riwayat Laporan Saya</h2>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-50 dark:bg-slate-800/70 text-xs uppercase text-slate-500 dark:text-slate-400">
+              <tr>
+                <th class="px-6 py-3">Kode</th>
+                <th class="px-6 py-3">Judul &amp; Kategori</th>
+                <th class="px-6 py-3">Tanggal</th>
+                <th class="px-6 py-3">Status</th>
+                <th class="px-6 py-3 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="reporter-table-body" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 4: PORTAL ADMIN & VERIFIKATOR                        -->
+  <!-- ========================================================= -->
+  <section id="view-admin" class="view-section hidden fade-in py-10 px-4 bg-slate-50 dark:bg-slate-950 min-h-screen">
+    <div class="max-w-6xl mx-auto space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <span class="px-3 py-1 rounded-full bg-kppu-50 dark:bg-slate-800 border border-kppu-100 dark:border-slate-700 text-kppu-700 dark:text-sky-300 text-xs font-bold">PORTAL ADMIN &amp; VERIFIKATOR</span>
+          <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white mt-2">Manajemen Laporan Masuk WBS</h1>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <button onclick="switchView('public')" class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold hover:bg-white dark:hover:bg-slate-800">Beranda</button>
+          <button onclick="alert('Export Rekap Excel/PDF siap diunduh.')" class="px-4 py-2.5 rounded-xl bg-kppu-600 text-white text-xs font-bold hover:bg-kppu-700 shadow-sm">
+            Export Rekap (PDF / Excel)
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-kppu-800 text-white text-xs uppercase">
+              <tr>
+                <th class="px-5 py-3.5">Kode</th>
+                <th class="px-5 py-3.5">Judul Laporan</th>
+                <th class="px-5 py-3.5">Kategori</th>
+                <th class="px-5 py-3.5">Ubah Status Tracker</th>
+                <th class="px-5 py-3.5 text-right">Detail</th>
+              </tr>
+            </thead>
+            <tbody id="admin-table-body" class="divide-y divide-slate-200 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODAL: LIVE TRACKER TIMELINE -->
+  <div id="tracker-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-white dark:bg-slate-900 border dark:border-slate-800 rounded-3xl max-w-lg w-full p-6 shadow-2xl fade-in">
+      <div class="flex items-start justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
+        <div>
+          <span id="tm-code" class="px-2.5 py-1 rounded-lg bg-kppu-600 text-white text-xs font-bold">RPT-0086</span>
+          <h3 id="tm-title" class="text-lg font-extrabold text-slate-900 dark:text-white mt-2">Judul Laporan</h3>
+          <p id="tm-meta" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5"></p>
+        </div>
+        <button onclick="closeModal('tracker-modal')" class="text-slate-400 hover:text-slate-700 dark:hover:text-white font-bold text-xl">&times;</button>
+      </div>
+      <div id="tm-steps" class="py-5 space-y-4"></div>
+      <div class="pt-4 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center">
+        <button onclick="openReceiptModal(currentTrackCode)" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-bold">Lihat Tanda Terima QR</button>
+        <button onclick="closeModal('tracker-modal')" class="px-4 py-2 rounded-xl bg-kppu-600 text-white text-xs font-bold">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: TANDA TERIMA DIGITAL (PDF + QR) -->
+  <div id="receipt-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-white dark:bg-slate-900 border dark:border-slate-800 rounded-3xl max-w-md w-full p-6 shadow-2xl fade-in">
+      <div class="text-center border-b border-slate-200 dark:border-slate-800 pb-4">
+        <img src="./assets/logo_kppu.png" alt="Logo KPPU" class="h-9 mx-auto mb-2 object-contain dark:bg-white dark:rounded dark:p-0.5" />
+        <div class="text-xs font-bold text-kppu-700 dark:text-sky-400 uppercase tracking-wider">Tanda Terima Digital WBS KPPU</div>
+        <div id="rc-code" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">RPT-0086</div>
+        <div class="mt-3 inline-block p-3 bg-slate-50 border border-slate-200 rounded-2xl">
+          <svg class="w-24 h-24 text-kppu-900" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M3 3h8v8H3V3zm2 2v4h4V5H5zm8-2h8v8h-8V3zm2 2v4h4V5h-4zM3 13h8v8H3v-8zm2 2v4h4v-4H5zm10-2h2v2h-2v-2zm4 0h2v2h-2v-2zm-4 4h2v4h-2v-4zm4 2h2v2h-2v-2zm-2-2h2v2h-2v-2z"/>
+          </svg>
+        </div>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-2">Pindai QR untuk melacak status laporan di wbs.kppu.go.id</p>
+      </div>
+      <div id="rc-body" class="py-4 text-xs space-y-2 text-slate-700 dark:text-slate-300"></div>
+      <div class="pt-4 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2">
+        <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Print / Simpan PDF</button>
+        <button onclick="closeModal('receipt-modal')" class="px-4 py-2 rounded-xl bg-kppu-600 text-white text-xs font-bold">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: LOGIN -->
+  <div id="auth-modal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-white dark:bg-slate-900 border dark:border-slate-800 rounded-3xl max-w-sm w-full p-6 shadow-2xl fade-in">
+      <div class="flex justify-between items-center mb-3">
+        <div class="flex items-center gap-2.5">
+          <img src="./assets/logo_kppu.png" alt="Logo KPPU" class="h-8 object-contain dark:bg-white dark:rounded dark:p-0.5" />
+          <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Masuk ke WBS KPPU</h3>
+        </div>
+        <button onclick="closeModal('auth-modal')" class="text-slate-400 hover:text-slate-700 dark:hover:text-white font-bold text-xl">&times;</button>
+      </div>
+      <p class="text-[11px] italic text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800 p-2.5 rounded-xl mb-4 border border-slate-100 dark:border-slate-700">
+        "Integritas adalah melakukan hal yang benar, bahkan ketika tidak ada orang yang melihat."
+      </p>
+      <div class="space-y-3">
+        <input type="text" value="rahmadarif" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 dark:text-white text-sm" placeholder="Username / Email" />
+        <input type="password" value="123456" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 dark:text-white text-sm" placeholder="Password" />
+        <button onclick="closeModal('auth-modal'); switchView('reporter');" class="group w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow inline-flex items-center justify-center gap-2">
+          <span>Masuk Sekarang</span>
+          <svg class="w-4 h-4 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
+        </button>
+        <button onclick="closeModal('auth-modal'); switchView('admin');" class="w-full py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-semibold text-xs hover:bg-slate-50 dark:hover:bg-slate-800">
+          Masuk sebagai Admin / Verifikator
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function toggleTheme() {
+      const html = document.documentElement;
+      html.classList.toggle('dark');
+      localStorage.setItem('wbs-theme', html.classList.contains('dark') ? 'dark' : 'light');
+    }
+
+    const reports = [
+      { code: 'RPT-0086', title: 'Test Laporan Penyalahgunaan Wewenang', category: 'Penyalahgunaan Wewenang', date: '16 Des 2026', stage: 2, status: 'Menunggu', note: 'Laporan diterima sistem, menunggu verifikasi awal tim WBS (maks. 3x24 jam).' },
+      { code: 'RPT-0085', title: 'Indikasi Ketidaknetralan Pemeriksaan Berkas', category: 'Pelanggaran Kode Etik', date: '14 Des 2026', stage: 3, status: 'Diproses', note: 'Berkas telah diverifikasi dan didisposisikan ke tim pemeriksa internal.' },
+      { code: 'RPT-0081', title: 'Dugaan Penyimpangan Prosedur Pengadaan', category: 'Penyimpangan Prosedur', date: '02 Des 2026', stage: 4, status: 'Selesai', note: 'Tindak lanjut dan klarifikasi selesai dilaksanakan sesuai ketentuan.' }
+    ];
+
+    const faqs = [
+      { cat: 'privasi', q: 'Apakah identitas pelapor dijamin kerahasiaannya?', a: 'Ya. Identitas pelapor dilindungi penuh, dienkripsi, dan tidak ditampilkan kepada pihak terlapor maupun publik.' },
+      { cat: 'alur', q: 'Apakah saya harus mengisi format 5W+1H yang rumit?', a: 'Tidak. Pada sistem baru, Anda cukup menceritakan kronologi secara alami dalam satu kolom utama beserta lampiran bukti bila ada.' },
+      { cat: 'alur', q: 'Berapa lama laporan saya diverifikasi?', a: 'Tim verifikator KPPU melakukan verifikasi awal maksimal 3x24 jam kerja dan respons tindak lanjut maksimal 7 hari kerja.' },
+      { cat: 'privasi', q: 'Bagaimana cara melacak status laporan tanpa login?', a: 'Anda dapat langsung memasukkan Kode Laporan (RPT-XXXX) pada kolom Lacak Status Laporan di halaman utama.' }
+    ];
+
+    let activeFaqCat = 'all';
+    let currentTrackCode = 'RPT-0086';
+
+    function switchView(name) {
+      document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+      document.getElementById('view-' + name).classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderTables();
+    }
+
+    function startReportWithCategory(cat) {
+      document.getElementById('form-category').value = cat;
+      switchView('form');
+    }
+
+    function previewFiles(input) {
+      const box = document.getElementById('file-preview');
+      box.innerHTML = '';
+      Array.from(input.files).forEach(f => {
+        const div = document.createElement('div');
+        div.textContent = '• ' + f.name + ' (' + Math.round(f.size / 1024) + ' KB)';
+        box.appendChild(div);
+      });
+    }
+
+    function submitSeamlessReport(e) {
+      e.preventDefault();
+      const newCode = 'RPT-00' + (87 + reports.length);
+      reports.unshift({
+        code: newCode,
+        title: document.getElementById('form-title').value,
+        category: document.getElementById('form-category').value,
+        date: '17 Des 2026',
+        stage: 2,
+        status: 'Menunggu',
+        note: 'Laporan baru berhasil dikirim dan menunggu verifikasi awal.'
+      });
+      e.target.reset();
+      document.getElementById('file-preview').innerHTML = '';
+      switchView('reporter');
+      openReceiptModal(newCode);
+    }
+
+    function handleTrackSubmit(e) {
+      e.preventDefault();
+      const val = (document.getElementById('tracker-input').value || 'RPT-0086').trim().toUpperCase();
+      openTrackerModal(val);
+    }
+
+    function openTrackerModal(code) {
+      const r = reports.find(x => x.code === code) || reports[0];
+      currentTrackCode = r.code;
+      document.getElementById('tm-code').textContent = r.code;
+      document.getElementById('tm-title').textContent = r.title;
+      document.getElementById('tm-meta').textContent = r.category + ' • ' + r.date + ' • Status: ' + r.status;
+      const stages = ['Laporan Dikirim', 'Menunggu Verifikasi', 'Sedang Diproses', 'Selesai Ditindaklanjuti'];
+      document.getElementById('tm-steps').innerHTML = stages.map((s, idx) => {
+        const done = idx + 1 <= r.stage;
+        return `<div class="flex items-start gap-3">
+          <div class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${done ? 'bg-emerald-600 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400'}">${done ? '✓' : idx + 1}</div>
+          <div><div class="text-sm font-bold ${done ? 'text-slate-900 dark:text-white' : 'text-slate-400'}">${s}</div>
+          ${idx + 1 === r.stage ? `<div class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">${r.note}</div>` : ''}</div>
+        </div>`;
+      }).join('');
+      openModal('tracker-modal');
+    }
+
+    function openReceiptModal(code) {
+      const r = reports.find(x => x.code === code) || reports[0];
+      document.getElementById('rc-code').textContent = r.code;
+      document.getElementById('rc-body').innerHTML = `
+        <div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">Judul:</span><span class="font-bold text-right">${r.title}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">Kategori:</span><span class="font-semibold">${r.category}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">Tanggal:</span><span>${r.date}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">Status:</span><span class="font-bold text-kppu-700 dark:text-sky-400">${r.status}</span></div>
+      `;
+      closeModal('tracker-modal');
+      openModal('receipt-modal');
+    }
+
+    function updateStatus(code, newStatus) {
+      const r = reports.find(x => x.code === code);
+      if (!r) return;
+      r.status = newStatus;
+      r.stage = newStatus === 'Menunggu' ? 2 : (newStatus === 'Diproses' ? 3 : 4);
+      r.note = 'Status diperbarui oleh Admin menjadi ' + newStatus + '.';
+      renderTables();
+    }
+
+    function renderTables() {
+      document.getElementById('stat-total').textContent = reports.length;
+      document.getElementById('stat-wait').textContent = reports.filter(x => x.status === 'Menunggu').length;
+      document.getElementById('stat-proc').textContent = reports.filter(x => x.status === 'Diproses').length;
+      document.getElementById('stat-done').textContent = reports.filter(x => x.status === 'Selesai').length;
+
+      document.getElementById('reporter-table-body').innerHTML = reports.map(r => `
+        <tr>
+          <td class="px-6 py-4 font-bold text-kppu-700 dark:text-sky-400">${r.code}</td>
+          <td class="px-6 py-4"><div class="font-semibold text-slate-800 dark:text-white">${r.title}</div><div class="text-xs text-slate-500 dark:text-slate-400">${r.category}</div></td>
+          <td class="px-6 py-4 text-xs text-slate-500 dark:text-slate-400">${r.date}</td>
+          <td class="px-6 py-4"><span class="px-2.5 py-1 rounded-full text-xs font-bold ${r.status === 'Selesai' ? 'bg-emerald-100 text-emerald-800' : (r.status === 'Diproses' ? 'bg-sky-100 text-kppu-700' : 'bg-amber-100 text-amber-800')}">${r.status}</span></td>
+          <td class="px-6 py-4 text-right space-x-2">
+            <button onclick="openTrackerModal('${r.code}')" class="text-xs font-bold text-kppu-700 dark:text-sky-400 hover:underline">Lacak</button>
+            <button onclick="openReceiptModal('${r.code}')" class="text-xs font-bold text-slate-600 dark:text-slate-400 hover:underline">PDF/QR</button>
+          </td>
+        </tr>
+      `).join('');
+
+      document.getElementById('admin-table-body').innerHTML = reports.map(r => `
+        <tr>
+          <td class="px-5 py-4 font-bold text-kppu-700 dark:text-sky-400">${r.code}</td>
+          <td class="px-5 py-4 font-semibold dark:text-white">${r.title}</td>
+          <td class="px-5 py-4 text-xs text-slate-600 dark:text-slate-400">${r.category}</td>
+          <td class="px-5 py-4">
+            <select onchange="updateStatus('${r.code}', this.value)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 dark:text-white text-xs font-semibold">
+              <option ${r.status === 'Menunggu' ? 'selected' : ''}>Menunggu</option>
+              <option ${r.status === 'Diproses' ? 'selected' : ''}>Diproses</option>
+              <option ${r.status === 'Selesai' ? 'selected' : ''}>Selesai</option>
+            </select>
+          </td>
+          <td class="px-5 py-4 text-right">
+            <button onclick="openTrackerModal('${r.code}')" class="px-3 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold">Lihat</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function setFaqCat(cat) {
+      activeFaqCat = cat;
+      filterFaq();
+    }
+
+    function filterFaq() {
+      const q = (document.getElementById('faq-search').value || '').toLowerCase();
+      const filtered = faqs.filter(f => (activeFaqCat === 'all' || f.cat === activeFaqCat) && (f.q.toLowerCase().includes(q) || f.a.toLowerCase().includes(q)));
+      document.getElementById('faq-list').innerHTML = filtered.map(f => `
+        <details class="group bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+          <summary class="cursor-pointer font-bold text-sm text-slate-900 dark:text-white flex justify-between items-center">${f.q}<span class="text-slate-400 group-open:rotate-180 transition">&#9662;</span></summary>
+          <p class="text-xs text-slate-600 dark:text-slate-400 mt-2.5 leading-relaxed">${f.a}</p>
+        </details>
+      `).join('');
+    }
+
+    function openModal(id) { const m = document.getElementById(id); m.classList.remove('hidden'); m.classList.add('flex'); }
+    function closeModal(id) { const m = document.getElementById(id); m.classList.add('hidden'); m.classList.remove('flex'); }
+    function openAuthModal() { openModal('auth-modal'); }
+
+    filterFaq();
+    renderTables();
+  </script>
+</body>
+</html>
